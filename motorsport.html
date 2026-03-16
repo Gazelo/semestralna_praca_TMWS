@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Porsche Motorsport Legacy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Racing+Sans+One&display=swap"
+        rel="stylesheet">
+    <link rel="icon" href="images/porsche_logo.png" type="image/x-icon">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            overflow-x: hidden;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        input,
+        textarea {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .porsche-logo {
+            width: 60px;
+            height: 75px;
+            object-fit: contain;
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            pointer-events: none;
+        }
+
+        .nav-menu {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: #004225;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #004225;
+            transition: width 0.3s ease;
+        }
+
+        .nav-item:hover {
+            color: #002815;
+        }
+
+        .nav-item:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background-color: #004225;
+            margin: 3px 0;
+            transition: 0.3s;
+        }
+
+        .legacy-section {
+            padding: 60px 20px;
+            background-color: white;
+            margin-top: 95px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            font-size: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            border-color: #004225;
+            box-shadow: 0 0 0 3px rgba(0, 66, 37, 0.1);
+        }
+
+        .search-container i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            font-size: 1.2rem;
+        }
+
+        .legacy-item {
+            margin-bottom: 25px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .legacy-item.hidden {
+            display: none;
+        }
+
+        .legacy-header {
+            padding: 20px 25px;
+            background-color: #004225;
+            color: white;
+            font-family: 'Racing Sans One', cursive;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .legacy-header:hover {
+            background-color: #002815;
+        }
+
+        .legacy-header i {
+            transition: transform 0.3s ease;
+        }
+
+        .legacy-item.active .legacy-header i {
+            transform: rotate(180deg);
+        }
+
+        .legacy-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease-out;
+            padding: 0 25px;
+        }
+
+        .legacy-item.active .legacy-content {
+            max-height: 1500px;
+            padding: 25px;
+        }
+
+        .legacy-content-inner {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .legacy-content img {
+            width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            -webkit-user-drag: none;
+        }
+
+        .legacy-text {
+            flex: 1;
+        }
+
+        .legacy-text h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #004225;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .legacy-text p {
+            color: #333;
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .legacy-text ul {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 15px;
+        }
+
+        .legacy-text ul li {
+            padding-left: 25px;
+            position: relative;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .legacy-text ul li::before {
+            content: '\f101';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #004225;
+        }
+
+        footer {
+            background-color: white;
+            padding: 60px 20px 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #004225;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: #333;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #004225;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .nav-menu {
+                position: absolute;
+                left: -100%;
+                top: 98%;
+                flex-direction: column;
+                background-color: white;
+                width: 100%;
+                text-align: center;
+                transition: 0.3s;
+                box-shadow: 0 10px 27px rgba(0, 0, 0, 0.05);
+                padding: 20px 0;
+                gap: 20px;
+                transform: none;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .hamburger.active span:nth-child(2) {
+                opacity: 0;
+            }
+
+            .hamburger.active span:nth-child(1) {
+                transform: translateY(8px) rotate(45deg);
+            }
+
+            .hamburger.active span:nth-child(3) {
+                transform: translateY(-8px) rotate(-45deg);
+            }
+
+            .legacy-section {
+                margin-top: 70px;
+            }
+
+            .legacy-content-inner {
+                flex-direction: column;
+            }
+
+            .legacy-content img {
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .footer-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-section {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="site-wrapper">
+        <nav class="navbar">
+            <div class="logo-container">
+                <img src="images/porsche_logo.png" alt="Porsche Logo" class="porsche-logo">
+            </div>
+            <ul class="nav-menu">
+                <li><a href="home.html" class="nav-item">HOME</a></li>
+                <li><a href="history.html" class="nav-item">HISTORY</a></li>
+                <li><a href="configurator.html" class="nav-item">CONFIGURATOR</a></li>
+                <li><a href="motorsport.html" class="nav-item">MOTORSPORT LEGACY</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+
+        <main class="legacy-section">
+            <div class="container">
+                <div class="search-container">
+                    <input type="search" id="searchInput" placeholder="Search for a legacy...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div class="legacy-item active">
+                    <div class="legacy-header">
+                        <span>Le Mans: The Ultimate Prize</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="legacy-content">
+                        <div class="legacy-content-inner">
+                            <img src="images/porsche_919_hybrid.jpg" alt="Porsche 919 Hybrid at Le Mans"
+                                draggable="false">
+                            <div class="legacy-text">
+                                <h3>Unmatched Record at 24 Hours of Le Mans</h3>
+                                <p>The 24 Hours of Le Mans is the pinnacle of endurance racing, and Porsche stands as
+                                    its most successful manufacturer. Our first overall victory in 1970 with the iconic
+                                    917K cemented our place in history. This legacy was carried forward by legendary
+                                    prototypes like the 936, 956, and 962, and into the modern era with the
+                                    revolutionary 919 Hybrid, which delivered a hat-trick of victories.</p>
+                                <ul>
+                                    <li><strong>Record 19 overall victories</strong></li>
+                                    <li><strong>7 consecutive wins</strong> from 1981 to 1987</li>
+                                    <li><strong>3 consecutive wins</strong> with the 919 Hybrid (2015-2017)</li>
+                                    <li>Famous drivers: Hans Herrmann, Richard Attwood, Derek Bell, Timo Bernhard, Earl
+                                        Bamber, Nick Tandy</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="legacy-item">
+                    <div class="legacy-header">
+                        <span>Targa Florio: The Mountain Challenge</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="legacy-content">
+                        <div class="legacy-content-inner">
+                            <img src="images/porsche_targa_florio73.jpg" alt="Classic Porsche racing on mountain roads"
+                                draggable="false">
+                            <div class="legacy-text">
+                                <h3>Conquering the Sicilian Mountains</h3>
+                                <p>Before Le Mans, there was the Targa Florio, one of the oldest and most dangerous road
+                                    races in the world. Porsche dominated this grueling event in the 1960s and 70s, with
+                                    cars like the 904 Carrera GTS, 907, 908, and 917 showcasing their incredible
+                                    handling and durability on the treacherous mountain passes of Sicily.</p>
+                                <ul>
+                                    <li><strong>11 overall victories</strong>, a record for the event</li>
+                                    <li><strong>5 consecutive wins</strong> from 1966 to 1970</li>
+                                    <li>Vic Elford's legendary 4-lap record drive in 1968</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="legacy-item">
+                    <div class="legacy-header">
+                        <span>Can-Am: The Turbocharged Monster</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="legacy-content">
+                        <div class="legacy-content-inner">
+                            <img src="images/porsche_917K.jpg" alt="Porsche 917/30 Can-Am car" draggable="false">
+                            <div class="legacy-text">
+                                <h3>Unleashing Unprecedented Power</h3>
+                                <p>In the late 1960s and early 1970s, the Canadian-American Challenge Cup (Can-Am) was a
+                                    playground for engineering innovation. Porsche entered with the 917/30, a
+                                    turbocharged beast that produced over 1,100 horsepower in qualifying trim. Driven by
+                                    Mark Donohue, it was so dominant that it led to rule changes, earning it the
+                                    nickname "The Can-Am Killer."</p>
+                                <ul>
+                                    <li><strong>1973 Can-Am Championship</strong> with the 917/30</li>
+                                    <li>Mark Donohue's record-setting lap at Talladega Superspeedway</li>
+                                    <li>One of the most powerful racing cars ever built</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="legacy-item">
+                    <div class="legacy-header">
+                        <span>Rally: From Dirt to Glory</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="legacy-content">
+                        <div class="legacy-content-inner">
+                            <img src="images/porsche_911_rally.jpg" alt="Porsche 911 in rally" draggable="false">
+                            <div class="legacy-text">
+                                <h3>Proving Versatility on All Surfaces</h3>
+                                <p>Porsche's racing DNA isn't limited to the track. The 911 proved to be a formidable
+                                    rally car, becoming a "giant-killer" against more powerful machines. The ultimate
+                                    achievement came with the technologically advanced 959, which achieved a historic
+                                    1-2-3 finish at the grueling 1986 Paris-Dakar Rally, a testament to Porsche's
+                                    engineering prowess and durability.</p>
+                                <ul>
+                                    <li><strong>1973 & 1974 WRC Manufacturers' Championship</strong></li>
+                                    <li><strong>1986 Paris-Dakar Rally 1-2-3 finish</strong> with the 959</li>
+                                    <li>Multiple class wins at Monte Carlo Rally with the 911</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="legacy-item">
+                    <div class="legacy-header">
+                        <span>Group C & WEC: The Golden Age of Prototypes</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="legacy-content">
+                        <div class="legacy-content-inner">
+                            <img src="images/porsche_956_groupC.jpg" alt="Porsche 956 Group C car" draggable="false">
+                            <div class="legacy-text">
+                                <h3>Total Domination in Sportscars</h3>
+                                <p>The Group C era of the 1980s was arguably Porsche's most dominant period in sports
+                                    car racing. The Porsche 956 and its evolution, the 962, were virtually unbeatable.
+                                    Their success continued into the modern FIA World Endurance Championship (WEC),
+                                    where the Porsche 919 Hybrid redefined hybrid technology and secured a final,
+                                    dominant championship hat-trick before Porsche's LMP1 exit.</p>
+                                <ul>
+                                    <li><strong>7 consecutive Le Mans wins</strong> with the 956/962</li>
+                                    <li><strong>Multiple World Sportscar Championship titles</strong> in the 80s</li>
+                                    <li><strong>2015-2017 WEC Drivers' & Manufacturers' titles</strong> with the 919
+                                        Hybrid</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="legacy-item">
+                    <div class="legacy-header">
+                        <span>Modern GT Racing: The 911's Continuing Reign</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="legacy-content">
+                        <div class="legacy-content-inner">
+                            <img src="images/porsche_911_gt3r.jpg" alt="Modern Porsche 911 GT3 R" draggable="false">
+                            <div class="legacy-text">
+                                <h3>Winning Championships Around the Globe</h3>
+                                <p>While prototypes grab headlines, Porsche's GT racing program is the backbone of its
+                                    customer motorsport. The 911 GT3 R and the 911 RSR have been formidable contenders
+                                    in GT3 and GTE categories worldwide. From the IMSA WeatherTech SportsCar
+                                    Championship to the FIA WEC and the Nürburgring 24 Hours, the 911 continues to add
+                                    to its legendary status.</p>
+                                <ul>
+                                    <li><strong>Multiple class wins at Le Mans</strong> with the 911 RSR</li>
+                                    <li><strong>IMSA GTD Pro Championship</strong> wins (2022, 2023)</li>
+                                    <li><strong>Overall victory at the Nürburgring 24 Hours</strong> multiple times</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="legacy-item">
+                    <div class="legacy-header">
+                        <span>Formula E: The Electric Frontier</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="legacy-content">
+                        <div class="legacy-content-inner">
+                            <img src="images/porsche_formulaE.jpg" alt="Porsche Formula E car" draggable="false">
+                            <div class="legacy-text">
+                                <h3>Shaping the Future of Racing</h3>
+                                <p>Porsche's commitment to performance extends into the electric era. After dominating
+                                    LMP1, we embraced the challenge of the ABB FIA Formula E World Championship, the
+                                    pinnacle of electric street racing. The Porsche 99X Electric competes against the
+                                    world's best, pushing the boundaries of battery technology and energy efficiency,
+                                    and showcasing our vision for a sustainable, high-performance future.</p>
+                                <ul>
+                                    <li>First <strong>Porsche podium</strong> in Formula E at Mexico City (2022)</li>
+                                    <li>First <strong>Porsche victory</strong> in Formula E at Jakarta (2023)</li>
+                                    <li>Developing technology for future high-performance electric road cars</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3 class="footer-title">Porsche Motorsport</h3>
+                <p style="color: #333; font-size: 1rem;">Experience the legacy of Porsche on the track and on the road.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h3 class="footer-title">Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="home.html">HOME</a></li>
+                    <li><a href="history.html">HISTORY</a></li>
+                    <li><a href="configurator.html">CONFIGURATOR</a></li>
+                    <li><a href="motorsport.html">MOTORSPORT LEGACY</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3 class="footer-title">Official Websites</h3>
+                <ul class="footer-links">
+                    <li><a href="https://www.porsche.com/international/" target="_blank">Porsche International</a></li>
+                    <li><a href="https://www.porsche.com/sk/" target="_blank">Porsche Slovakia</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; 2025 Martin Zeleňák. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hamburger menu funkcionalita
+            const hamburger = document.querySelector(".hamburger");
+            const navMenu = document.querySelector(".nav-menu");
+            hamburger.addEventListener("click", () => {
+                hamburger.classList.toggle("active");
+                navMenu.classList.toggle("active");
+            });
+            document.querySelectorAll(".nav-item").forEach(n => n.addEventListener("click", () => {
+                hamburger.classList.remove("active");
+                navMenu.classList.remove("active");
+            }));
+
+            // Legacy Accordion funkcionalita
+            const legacyHeaders = document.querySelectorAll('.legacy-header');
+            legacyHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const legacyItem = header.parentElement;
+                    const wasActive = legacyItem.classList.contains('active');
+                    // Zatvorí všetky sekcie
+                    document.querySelectorAll('.legacy-item').forEach(item => item.classList.remove('active'));
+                    // Otvorí stlačenú sekciu iba ak predtým nebolo aktívne
+                    if (!wasActive) {
+                        legacyItem.classList.add('active');
+                    }
+                });
+            });
+
+            // --- SEARCH FUNCTIONALITY ---
+            const searchInput = document.getElementById('searchInput');
+            const legacyItems = document.querySelectorAll('.legacy-item');
+
+            searchInput.addEventListener('input', () => {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+
+                legacyItems.forEach(item => {
+                    const header = item.querySelector('.legacy-header span');
+                    const itemText = header.textContent.toLowerCase();
+
+                    if (itemText.includes(searchTerm)) {
+                        item.classList.remove('hidden');
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Zablokuje pravé tlačidlo myši na celej stránke
+            document.addEventListener('contextmenu', e => e.preventDefault());
+
+            // Zablokuje klávesové skratky, ale povolí ich v inputoch a textarea
+            document.addEventListener('keydown', function (e) {
+                // Zistíme, či je cieľom udalosti input alebo textarea
+                const isInput = e.target.tagName === 'TEXTAREA';
+
+                // Ak to NIE JE input/textarea a užívateľ stláča blokovanú skratku
+                if (!isInput && e.ctrlKey && (e.key === 'a' || e.key === 'c' || e.key === 'x' || e.key === 'u' || e.key === 's')) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
